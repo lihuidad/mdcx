@@ -71,7 +71,7 @@ class ConfigV1:
     success_output_folder: str = r"JAV_output"
     failed_output_folder: str = r"failed"
     extrafanart_folder: str = r"extrafanart_copy"
-    media_type: str = r".mp4|.avi|.rmvb|.wmv|.mov|.mkv|.flv|.ts|.webm|.iso|.mpg"
+    media_type: str = r".mp4|.avi|.rmvb|.wmv|.mov|.mkv|.flv|.ts|.webm|.strm|.iso|.mpg"
     sub_type: str = r".smi|.srt|.idx|.sub|.sup|.psb|.ssa|.ass|.usf|.xss|.ssf|.rt|.lrc|.sbv|.vtt|.ttml"
     scrape_softlink_path: bool = False
     auto_link: bool = False

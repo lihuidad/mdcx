@@ -111,6 +111,7 @@ class Config(BaseModel):
             ".flv",
             ".ts",
             ".webm",
+            ".strm",
             ".iso",
             ".mpg",
         ],

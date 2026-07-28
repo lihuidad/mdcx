@@ -10,6 +10,7 @@ import oshash
 from ..base.number import remove_escape_string
 from ..config.enums import Switch
 from ..config.manager import manager
+from ..core.strm_parser import is_hash_eligible
 from ..crawlers import theporndb_movies
 from ..models.log_buffer import LogBuffer
 from ..number import long_name
@@ -295,7 +296,7 @@ async def main(
         if not real_url:
             # 通过hash搜索
             try:
-                if not theporndb_no_hash:
+                if not theporndb_no_hash and is_hash_eligible(file_path):
                     hash = oshash.oshash(file_path)
                     # hash = '8679fcbdd29fa735'
                     url_hash = f"https://api.theporndb.net/scenes/hash/{hash}"
