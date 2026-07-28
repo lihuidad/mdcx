@@ -38,6 +38,19 @@ uv run build
 
 默认生成 `dist/MediaMetaX.exe`。
 
+## 第一阶段增强
+
+- STRM URL 真实文件名解析、百分号解码和敏感参数脱敏
+- 广告/说明 STRM 默认跳过但绝不删除
+- JAV、FC2、里番、欧美及国产内容的多特征分类
+- ThePornDB 可解释候选评分和低置信度写入保护
+- 公共文件夹按媒体文件名生成独立 NFO、Poster、Fanart
+- 仅分析模式及 JSON/CSV 报告
+- 复制导入 MDCX 配置，原配置保持不变
+
+详细构建、测试和已知问题见
+[MediaMetaX Windows 测试指南](docs/MediaMetaX-Windows-Test-Guide.md)。
+
 ### Windows 7
 
 > 即将放弃对 Windows 7 的支持. [#494](https://github.com/sqzw-x/mdcx/issues/494)

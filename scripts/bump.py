@@ -9,7 +9,7 @@ from rich.prompt import Confirm
 
 app = typer.Typer(
     name="bump",
-    help="MDCx 版本号管理工具",
+    help="MediaMetaX 版本号管理工具",
     rich_markup_mode="rich",
     context_settings={"help_option_names": ["-h", "--help"]},
 )

@@ -106,7 +106,8 @@ class BuildManager:
             logger.info(f"\tcreate-dmg 版本: {r}")
 
         logger.info("检查必要文件...")
-        required_files = ["main.py", "mdcx", "resources/Img/MDCx.icns", "resources", "libs"]
+        icon_file = "resources/Img/MediaMetaX.ico" if self.is_windows else "resources/Img/MDCx.icns"
+        required_files = ["main.py", "mdcx", icon_file, "resources", "libs"]
         for file_path in required_files:
             if not Path(file_path).exists():
                 raise BuildError(f"文件检查失败: {file_path}")
@@ -114,6 +115,7 @@ class BuildManager:
     def _generate_spec(self):
         """生成.spec文件"""
         logger.info("生成 .spec 文件...")
+        version_file = self._write_windows_version_file() if self.is_windows else None
         cmd = [
             "pyi-makespec",
             "--name",
@@ -130,7 +132,8 @@ class BuildManager:
             "--add-data",
             "libs:.",
             "--icon",
-            "resources/Img/MDCx.icns",
+            "resources/Img/MediaMetaX.ico" if self.is_windows else "resources/Img/MDCx.icns",
+            *(["--version-file", str(version_file)] if version_file else []),
             "--hidden-import",
             "_cffi_backend",
             "--collect-all",
@@ -139,6 +142,52 @@ class BuildManager:
             "patchright",
         ]
         self._run_command(cmd, "✅ 生成 .spec 文件", "spec 文件生成失败")
+
+    def _write_windows_version_file(self) -> Path:
+        digits = re.sub(r"\D", "", self.app_version)
+        if len(digits) >= 9:
+            version_tuple = (int(digits[0]), int(digits[1:5]), int(digits[5:7]), int(digits[7:9]))
+        else:
+            parts = [int(part) for part in re.findall(r"\d+", self.app_version)[:4]]
+            version_tuple = tuple((parts + [0, 0, 0, 0])[:4])
+        version_text = ".".join(str(part) for part in version_tuple)
+        version_file = Path("build") / "MediaMetaX-version.txt"
+        version_file.parent.mkdir(parents=True, exist_ok=True)
+        version_file.write_text(
+            f"""VSVersionInfo(
+  ffi=FixedFileInfo(
+    filevers={version_tuple},
+    prodvers={version_tuple},
+    mask=0x3f,
+    flags=0x0,
+    OS=0x40004,
+    fileType=0x1,
+    subtype=0x0,
+    date=(0, 0)
+  ),
+  kids=[
+    StringFileInfo([
+      StringTable(
+        '080404B0',
+        [
+          StringStruct('CompanyName', 'MediaMetaX contributors'),
+          StringStruct('FileDescription', 'MediaMetaX Windows Enhanced Edition'),
+          StringStruct('FileVersion', '{version_text}'),
+          StringStruct('InternalName', 'MediaMetaX'),
+          StringStruct('LegalCopyright', 'GPL-3.0; based on sqzw-x/mdcx'),
+          StringStruct('OriginalFilename', 'MediaMetaX.exe'),
+          StringStruct('ProductName', 'MediaMetaX'),
+          StringStruct('ProductVersion', '{version_text}')
+        ]
+      )
+    ]),
+    VarFileInfo([VarStruct('Translation', [2052, 1200])])
+  ]
+)
+""",
+            encoding="utf-8",
+        )
+        return version_file
 
     def _modify_spec(self):
         """修改.spec文件添加版本信息"""
