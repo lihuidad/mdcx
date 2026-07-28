@@ -52,7 +52,7 @@ app.setApplicationName(APP_NAME)
 app.setApplicationDisplayName(APP_NAME)
 app.setOrganizationName(APP_NAME)
 if platform.system() != "Windows":
-    app.setWindowIcon(QIcon("resources/Img/MDCx.ico"))  # 设置任务栏图标
+    app.setWindowIcon(QIcon("resources/Img/MediaMetaX.ico"))  # 设置任务栏图标
 ui = MyMAinWindow()
 ui.show()
 app.installEventFilter(ui)

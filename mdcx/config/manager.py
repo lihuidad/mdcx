@@ -1,6 +1,7 @@
 import json
 import os
 import os.path
+import shutil
 from pathlib import Path
 
 from ..consts import CACHE_PATH, LOG_PATH, MARK_FILE, ROAMING_DATA_PATH
@@ -86,6 +87,13 @@ class ConfigManager:
             return []
         return [f.name for f in self._path.parent.iterdir() if f.suffix in (".json", ".ini")]
 
+    def import_mdcx_config(self, source: str | Path) -> list[str]:
+        """复制导入 MDCx 配置，永不直接读取后回写原文件。"""
+
+        imported = copy_config_for_import(source, ROAMING_DATA_PATH)
+        self.path = imported
+        return self.load()
+
     @staticmethod
     def write_mark_file(path: str | Path):
         """写入 MARK_FILE"""
@@ -102,6 +110,24 @@ class ConfigManager:
         """读取 MARK_FILE"""
         with open(MARK_FILE, encoding="UTF-8") as f:
             return f.read().strip()
+
+
+def copy_config_for_import(source: str | Path, destination_dir: str | Path) -> Path:
+    source_path = Path(source).resolve()
+    destination = Path(destination_dir).resolve()
+    if source_path.suffix.casefold() not in {".json", ".ini"}:
+        raise ValueError("仅支持导入 MDCx 的 .json 或 .ini 配置")
+    if not source_path.is_file():
+        raise FileNotFoundError(source_path)
+    destination.mkdir(parents=True, exist_ok=True)
+    base_name = f"imported-mdcx-{source_path.stem}"
+    target = destination / f"{base_name}{source_path.suffix.casefold()}"
+    counter = 1
+    while target.exists():
+        target = destination / f"{base_name}-{counter}{source_path.suffix.casefold()}"
+        counter += 1
+    shutil.copy2(source_path, target)
+    return target
 
 
 manager = ConfigManager()

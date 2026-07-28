@@ -56,9 +56,12 @@ def Init_Ui(self: "MyMAinWindow"):
     self.Ui.plainTextEdit_candidate_score.setPlaceholderText("候选评分详情")
     self.Ui.pushButton_export_analysis_report = QPushButton("导出分析报告（JSON / CSV）")
     self.Ui.pushButton_export_analysis_report.clicked.connect(self.export_analysis_report)
+    self.Ui.pushButton_import_mdcx_config = QPushButton("导入 MDCX 配置（复制，不修改原文件）")
+    self.Ui.pushButton_import_mdcx_config.clicked.connect(self.import_mdcx_config)
     enhanced_layout.addWidget(self.Ui.label_media_classification)
     enhanced_layout.addWidget(self.Ui.plainTextEdit_candidate_score)
     enhanced_layout.addWidget(self.Ui.pushButton_export_analysis_report)
+    enhanced_layout.addWidget(self.Ui.pushButton_import_mdcx_config)
     self.Ui.tabWidget.addTab(self.Ui.tab_enhanced_matching, "增强识别")
     self.Ui.textBrowser_about.setHtml(
         "<h1>MediaMetaX</h1>"

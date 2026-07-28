@@ -36,7 +36,7 @@ class Resources:
         self.actor_map_backup_path = self.r("mapping_table/mapping_actor.xml")  # 内置演员映射表的文件路径
         self.info_map_backup_path = self.r("mapping_table/mapping_info.xml")  # 内置信息映射表的文件路径
 
-        self.icon_ico = self.qtr("Img/MDCx.ico")  # 任务栏图标
+        self.icon_ico = self.qtr("Img/MediaMetaX.ico")  # 任务栏图标
         self.right_menu = self.qtr("Img/menu.svg")  # 主界面菜单按钮
         self.play_icon = self.qtr("Img/play.svg")  # 主界面播放按钮
         self.open_folder_icon = self.qtr("Img/folder.svg")  # 主界面打开文件夹按钮

@@ -28,7 +28,7 @@ from mdcx.config.enums import (
 from mdcx.config.extend import get_movie_path_setting
 from mdcx.config.manager import manager
 from mdcx.config.resources import resources
-from mdcx.consts import IS_WINDOWS
+from mdcx.consts import APP_NAME, IS_WINDOWS
 from mdcx.gen.field_enums import CrawlerResultFields
 from mdcx.models.flags import Flags
 from mdcx.signals import signal_qt
@@ -1086,7 +1086,7 @@ def load_config(self: "MyMAinWindow"):
                 self.Init_QSystemTrayIcon()
                 if not mdcx_config:
                     self.tray_icon.showMessage(
-                        f"MDCx {self.localversion}",
+                        f"{APP_NAME} {self.localversion}",
                         "配置写入失败！所在目录没有读写权限！",
                         QIcon(resources.icon_ico),
                         3000,
@@ -1116,7 +1116,7 @@ def load_config(self: "MyMAinWindow"):
                     self.Init_QSystemTrayIcon()
                     if not mdcx_config:
                         self.tray_icon.showMessage(
-                            f"MDCx {self.localversion}",
+                            f"{APP_NAME} {self.localversion}",
                             "配置写入失败！所在目录没有读写权限！",
                             QIcon(resources.icon_ico),
                             3000,

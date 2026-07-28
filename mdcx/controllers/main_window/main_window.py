@@ -39,7 +39,7 @@ from mdcx.config.enums import NfoInclude, Switch, Website
 from mdcx.config.extend import deal_url, get_movie_path_setting
 from mdcx.config.manager import manager
 from mdcx.config.resources import resources
-from mdcx.consts import IS_WINDOWS, LOCAL_VERSION, LOG_PATH
+from mdcx.consts import APP_NAME, IS_WINDOWS, LOCAL_VERSION, LOG_PATH
 from mdcx.core.analysis_report import analysis_report
 from mdcx.core.nfo import write_nfo
 from mdcx.core.scraper import again_search, get_remain_list, start_new_scrape
@@ -432,7 +432,7 @@ class MyMAinWindow(QMainWindow):
             self.raise_()
             box = QMessageBox(QMessageBox.Warning, "退出", "确定要退出吗？")
             box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
-            box.button(QMessageBox.Yes).setText("退出 MDCx")
+            box.button(QMessageBox.Yes).setText(f"退出 {APP_NAME}")
             box.button(QMessageBox.No).setText("取消")
             box.setDefaultButton(QMessageBox.No)
             reply = box.exec()
@@ -1173,7 +1173,7 @@ class MyMAinWindow(QMainWindow):
                 scrape_info = "🍯 软链接 · 开\n" + scrape_info
             elif manager.config.soft_link == 2:
                 scrape_info = "🍯 硬链接 · 开\n" + scrape_info
-            after_info = f"\n{scrape_info}\n🛠 {manager.file}\n🐰 MDCx {self.localversion}"
+            after_info = f"\n{scrape_info}\n🛠 {manager.file}\n🐰 {APP_NAME} {self.localversion}"
             self.label_show_version.emit(before_info + after_info + self.new_version)
         except Exception:
             signal_qt.show_traceback_log(traceback.format_exc())
@@ -2311,6 +2311,26 @@ class MyMAinWindow(QMainWindow):
             output = output.with_suffix(".json")
             analysis_report.export_json(output)
         self.show_log_text(f" ✅ 分析报告已导出: {output}")
+
+    def import_mdcx_config(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self,
+            "选择原 MDCX 配置（将复制到 MediaMetaX）",
+            str(manager.data_folder),
+            "MDCX 配置 (*.json *.ini)",
+            options=self.options,
+        )
+        if not path:
+            return
+        try:
+            errors = manager.import_mdcx_config(path)
+            self.load_config()
+            if errors:
+                self.show_log_text(" ⚠️ MDCX 配置已复制导入，部分字段使用默认值：" + "; ".join(errors))
+            else:
+                self.show_log_text(f" ✅ MDCX 配置已复制导入: {manager.path}")
+        except Exception as exc:
+            self.show_log_text(f" ❌ 导入 MDCX 配置失败: {exc}")
 
     # 改回接受焦点状态
     def recover_windowflags(self):
