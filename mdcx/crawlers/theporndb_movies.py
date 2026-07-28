@@ -303,7 +303,7 @@ async def main(
                     debug_info = f"请求错误: {error}"
                     LogBuffer.info().write(web_info + debug_info)
                     if "HTTP 401" in error:
-                        debug_info = f"请检查 API Token 是否正确: {api_token} "
+                        debug_info = "请检查 API Token 是否正确。"
                         LogBuffer.info().write(web_info + debug_info)
                     raise Exception(debug_info)
                 hash_data = hash_search.get("data")
@@ -346,7 +346,7 @@ async def main(
                         debug_info = f"请求错误: {url_search}"
                         LogBuffer.info().write(web_info + debug_info)
                         if "HTTP 401" in error:
-                            debug_info = f"请检查 API Token 是否正确: {api_token} "
+                            debug_info = "请检查 API Token 是否正确。"
                             LogBuffer.info().write(web_info + debug_info)
                         raise Exception(debug_info)
 
@@ -367,7 +367,7 @@ async def main(
                 debug_info = f"请求错误: {error} "
                 LogBuffer.info().write(web_info + debug_info)
                 if "HTTP 401" in error:
-                    debug_info = f"请检查 API Token 是否正确: {api_token} "
+                    debug_info = "请检查 API Token 是否正确。"
                     LogBuffer.info().write(web_info + debug_info)
                 raise Exception(debug_info)
 

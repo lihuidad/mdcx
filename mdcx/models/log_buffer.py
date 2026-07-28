@@ -2,6 +2,8 @@ import asyncio
 import threading
 from warnings import deprecated
 
+from ..utils.privacy import redact_sensitive_text
+
 
 class LogBuffer:
     all_buffers = {}
@@ -84,7 +86,7 @@ class LogBuffer:
         if with_task_name:
             task_name = LogBuffer.get_task_name()
             message = f"[{task_name}] {message}"
-        self.buffer.append(message)
+        self.buffer.append(redact_sensitive_text(message))
 
     def get(self):
         return "".join(self.buffer)
