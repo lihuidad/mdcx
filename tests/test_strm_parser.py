@@ -1,6 +1,10 @@
 from pathlib import Path
 
+import pytest
+
+from mdcx.base.file import movie_lists
 from mdcx.config.models import Config
+from mdcx.core.file import get_file_info_v2
 from mdcx.core.strm_parser import is_hash_eligible, parse_strm, sanitize_url
 
 
@@ -91,3 +95,30 @@ def test_sanitize_url_redacts_all_sensitive_parameters():
 
     assert all(secret not in safe for secret in ("one", "two", "three", "four"))
     assert "quality=high" in safe
+
+
+@pytest.mark.asyncio
+async def test_url_filename_is_forwarded_to_existing_crawler_pipeline(tmp_path: Path):
+    path = write_strm(
+        tmp_path,
+        "本地占位名.strm",
+        "https://example.test/Blacked.23.02.04.Agatha.Vega.Lika.Star.1080p.mp4?token=secret",
+    )
+
+    info = await get_file_info_v2(path, copy_sub=False)
+
+    assert info.search_file_path is not None
+    assert info.search_file_path.name == "Blacked.23.02.04.Agatha.Vega.Lika.Star.1080p.mp4"
+    assert info.crawler_file_path == info.search_file_path
+    assert "secret" not in str(info.crawler_file_path)
+
+
+@pytest.mark.asyncio
+async def test_directory_scan_skips_ad_strm_without_deleting_it(tmp_path: Path):
+    movie = write_strm(tmp_path, "Movie.strm", "https://example.test/Movie.mp4")
+    advertisement = write_strm(tmp_path, "广告_扫码.strm", "https://example.test/ad.mp4")
+
+    result = await movie_lists([], [".strm"], tmp_path)
+
+    assert result == [movie]
+    assert advertisement.exists()

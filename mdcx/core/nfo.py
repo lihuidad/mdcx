@@ -12,6 +12,7 @@ from ..config.enums import DownloadableFile, KeepableFile, Language, NfoInclude,
 from ..config.manager import manager
 from ..gen.field_enums import CrawlerResultFields
 from ..manual import ManualConfig
+from ..models.enums import MediaType
 from ..models.log_buffer import LogBuffer
 from ..models.types import CrawlersResult, FileInfo, OtherInfo
 from ..number import get_number_letters
@@ -19,6 +20,8 @@ from ..signals import signal
 from ..utils import get_used_time
 from ..utils.file import delete_file_async
 from ..utils.language import is_japanese
+from .hentai import parse_hentai_name
+from .media_classifier import classify_media
 from .utils import render_name_template
 
 
@@ -73,6 +76,11 @@ async def write_nfo(file_info: FileInfo, data: CrawlersResult, nfo_file: Path, o
     series = rep(data.series)
     studio = rep(data.studio)
     title = rep(data.title)
+    media_identity_path = file_info.search_file_path or file_info.file_path
+    classification = classify_media(media_identity_path)
+    hentai = parse_hentai_name(media_identity_path) if classification.media_type is MediaType.HENTAI_ANIME else None
+    if hentai and not series and hentai.title_candidates:
+        series = rep(hentai.title_candidates[0])
 
     show_4k = False
     show_cnword = False
@@ -161,7 +169,11 @@ async def write_nfo(file_info: FileInfo, data: CrawlersResult, nfo_file: Path, o
         # 输出标题
         if cd_part and NfoInclude.TITLE_CD in nfo_include_new:
             nfo_title += " " + cd_part[1:].upper()
+        if hentai and hentai.episode is not None and f"{hentai.episode:02d}" not in nfo_title:
+            nfo_title += f" 第{hentai.episode:02d}話"
         print("  <title>" + nfo_title + "</title>", file=code)
+        if hentai and hentai.episode is not None:
+            print(f"  <episode>{hentai.episode}</episode>", file=code)
 
         # 输出原标题
         if NfoInclude.ORIGINALTITLE in nfo_include_new:

@@ -9,11 +9,13 @@ from patchright.async_api import Error as PatchrightError
 from ..config.models import Language, Website
 from ..gen.field_enums import CrawlerResultFields
 from ..manual import ManualConfig
-from ..models.enums import FileMode
+from ..models.enums import FileMode, MediaType
 from ..models.flags import Flags
+from ..models.log_buffer import LogBuffer
 from ..models.types import CrawlerInput, CrawlerResponse, CrawlerResult, CrawlersResult, CrawlTask
 from ..number import is_uncensored
 from ..utils.dataclass import update
+from .media_classifier import classify_media
 
 if TYPE_CHECKING:
     from ..config.models import Config
@@ -312,6 +314,12 @@ class FileScraper:
         file_number = task_input.number
         file_path = task_input.file_path
         file_path_str = str(file_path).lower() if file_path else ""
+        classification = classify_media(file_path or file_number)
+        LogBuffer.info().write(
+            f"\n    🧭 媒体分类: {classification.media_type.value} "
+            f"({classification.confidence:.2f})"
+            f"\n       依据: {'; '.join(classification.matched_features) or '无可靠特征'}"
+        )
         leak = task_input.leak
         mosaic = task_input.mosaic
         short_number = task_input.short_number
@@ -342,7 +350,9 @@ class FileScraper:
                 res = await self._call_specific_crawler(task_input, website)
 
             # =======================================================================里番
-            elif "getchu" in file_path_str or "里番" in file_path_str or "裏番" in file_path_str:
+            elif classification.media_type is MediaType.HENTAI_ANIME or (
+                "getchu" in file_path_str or "里番" in file_path_str or "裏番" in file_path_str
+            ):
                 website = Website.GETCHU_DMM
                 res = await self._call_specific_crawler(task_input, website)
 
@@ -361,8 +371,10 @@ class FileScraper:
                     raise Exception(f"未识别的 FC2 番号: {file_number}")
 
             # =======================================================================sexart.15.06.14
-            elif re.search(r"[^.]+\.\d{2}\.\d{2}\.\d{2}", file_number) or (
-                "欧美" in file_path_str and "东欧美" not in file_path_str
+            elif (
+                classification.media_type in {MediaType.WESTERN_SCENE, MediaType.WESTERN_MOVIE}
+                or re.search(r"[^.]+\.\d{2}\.\d{2}\.\d{2}", file_number)
+                or ("欧美" in file_path_str and "东欧美" not in file_path_str)
             ):
                 res = await self._call_crawlers(task_input, self.config.website_oumei)
 

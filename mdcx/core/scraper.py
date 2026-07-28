@@ -586,7 +586,10 @@ class Scraper:
             replace_word(res)
 
         # 更新视频分辨率
-        definition, codec = await get_video_size(file_path)
+        if file_path.suffix.casefold() == ".strm":
+            definition, codec = "", ""
+        else:
+            definition, codec = await get_video_size(file_path)
         file_info.definition, file_info.codec = definition, codec
         add_definition_tag(res, definition, codec)
 

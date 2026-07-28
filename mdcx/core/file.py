@@ -21,6 +21,7 @@ from ..utils import nfd2c, split_path
 from ..utils.file import copy_file_async, delete_file_async, move_file_async
 from ..utils.path import showFilePath
 from .shared_folder import is_shared_folder
+from .strm_parser import parse_strm
 from .utils import render_name_template
 
 
@@ -452,6 +453,18 @@ async def get_file_info_v2(file_path: Path, copy_sub: bool = True) -> FileInfo:
     nfo_old_name = file_name + ".nfo"
     nfo_old_path = folder_path / nfo_old_name
     file_show_name = file_name
+    search_file_path = None
+    if file_ex.casefold() == ".strm" and manager.config.strm_enhanced_parser:
+        strm_analysis = parse_strm(file_path)
+        if strm_analysis.url_media_filename:
+            search_file_path = folder_path / strm_analysis.url_media_filename
+            file_path_str = str(search_file_path).replace("\\", "/")
+        LogBuffer.log().write(
+            f"\n 🔗 STRM 识别名: {strm_analysis.selected_filename}"
+            f"\n 🔗 名称来源: {strm_analysis.selected_source}"
+            f"\n 🔗 解码路径: {strm_analysis.decoded_url_path or '无'}"
+            f"\n 🔗 安全 URL: {strm_analysis.safe_url or '无'}"
+        )
 
     # 软链接时，获取原身路径(用来查询原身文件目录是否有字幕)
     file_ori_path = None
@@ -754,6 +767,7 @@ async def get_file_info_v2(file_path: Path, copy_sub: bool = True) -> FileInfo:
         youma=youma,
         mosaic=mosaic,
         file_path=Path(file_path),
+        search_file_path=search_file_path,
         folder_path=folder_path,
         file_name=file_name,
         file_ex=file_ex,

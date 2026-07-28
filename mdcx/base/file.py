@@ -14,6 +14,7 @@ from ..config.extend import get_movie_path_setting, need_clean
 from ..config.manager import manager
 from ..config.models import CleanAction
 from ..config.resources import resources
+from ..core.strm_parser import parse_strm
 from ..models.enums import FileMode
 from ..models.flags import Flags
 from ..models.log_buffer import LogBuffer
@@ -288,6 +289,15 @@ async def movie_lists(ignore_dirs: list[Path], media_type: list[str], movie_path
 
                     # 判断清理文件
                     path = root / f
+                    if file_ext.casefold() == ".strm" and manager.config.strm_enhanced_parser:
+                        analysis = parse_strm(path)
+                        signal.show_traceback_log(
+                            f"STRM: {path} -> {analysis.selected_filename} "
+                            f"(来源: {analysis.selected_source}, URL: {analysis.safe_url or '无'})"
+                        )
+                        if analysis.should_skip:
+                            signal.show_log_text(f" 🟠 跳过 STRM: {path} ({analysis.skip_reason})")
+                            continue
                     if CleanAction.AUTO_CLEAN in manager.config.clean_enable and need_clean(path, f, file_ext):
                         result, error_info = delete_file_sync(path)
                         if result:

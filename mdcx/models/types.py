@@ -24,6 +24,7 @@ class FileInfo:
     file_ex: str
     file_name: str
     file_path: Path
+    search_file_path: Path | None
     file_show_name: str
     file_show_path: Path
     folder_path: Path
@@ -46,6 +47,10 @@ class FileInfo:
         else:
             return self.file_path
 
+    @property
+    def crawler_file_path(self) -> Path | None:
+        return self.search_file_path or self.optional_file_path
+
     def crawler_input(self) -> "CrawlerInput":
         """
         将 FileInfo 转换为 CallCrawlerInput 类型
@@ -53,7 +58,7 @@ class FileInfo:
         return CrawlerInput(
             appoint_number=self.appoint_number,
             appoint_url=self.appoint_url,
-            file_path=self.optional_file_path,
+            file_path=self.crawler_file_path,
             number=self.number,
             mosaic=self.mosaic,
             short_number=self.short_number,
@@ -68,7 +73,7 @@ class FileInfo:
         return CrawlTask(
             appoint_number=self.appoint_number,
             appoint_url=self.appoint_url,
-            file_path=self.optional_file_path,
+            file_path=self.crawler_file_path,
             number=self.number,
             mosaic=self.mosaic,
             short_number=self.short_number,
@@ -100,6 +105,7 @@ class FileInfo:
             file_ex="",
             file_name="",
             file_path=Path(),
+            search_file_path=None,
             file_show_name="",
             file_show_path=Path(),
             folder_path=Path(),
