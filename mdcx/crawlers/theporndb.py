@@ -11,6 +11,7 @@ from ..base.number import remove_escape_string
 from ..config.enums import Switch
 from ..config.manager import manager
 from ..core.strm_parser import is_hash_eligible
+from ..core.western import MatchAction, choose_candidate, parse_western_name
 from ..crawlers import theporndb_movies
 from ..models.log_buffer import LogBuffer
 from ..number import long_name
@@ -207,6 +208,33 @@ def get_real_url(
     return False
 
 
+def get_scored_real_url(res_search, file_path):
+    """使用统一评分器选择 ThePornDB 候选，低置信度时拒绝自动写入。"""
+
+    candidates = res_search.get("data") or []
+    decision = choose_candidate(
+        parse_western_name(file_path),
+        candidates,
+        auto_accept_score=manager.config.auto_accept_score,
+        manual_review_score=manager.config.manual_review_score,
+    )
+    for index, scored in enumerate(decision.alternative_candidates, start=1):
+        LogBuffer.info().write(f"\n       备选候选 {index} 评分 {scored.score}: {'; '.join(scored.score_details)}")
+    LogBuffer.info().write(
+        f"\n       最佳候选评分 {decision.score} ({decision.action.value}): " + "; ".join(decision.score_details)
+    )
+    if decision.action is not MatchAction.AUTO_ACCEPT or decision.best_candidate is None:
+        reason = (
+            "需要人工确认，分析结果不会自动写入"
+            if decision.action is MatchAction.MANUAL_REVIEW
+            else "未可靠匹配，不写入 NFO"
+        )
+        LogBuffer.info().write(f"\n       {reason}")
+        return False
+    slug = decision.best_candidate.get("slug")
+    return f"https://api.theporndb.net/scenes/{slug}" if slug else False
+
+
 def get_search_keyword(file_path):
     file_path = remove_escape_string(file_path)
     file_name = os.path.basename(file_path.replace("\\", "/")).replace(",", ".")
@@ -338,7 +366,7 @@ async def main(
 
             # 通过文件名搜索
             if title and not hash_data:
-                search_keyword_list, series_ex, date = get_search_keyword(file_path)
+                search_keyword_list, _, _ = get_search_keyword(file_path)
                 for search_keyword in search_keyword_list:
                     url_search = f"https://api.theporndb.net/scenes?parse={search_keyword}&per_page=100"
                     debug_info = f"请求地址: {url_search} "
@@ -354,7 +382,7 @@ async def main(
                             LogBuffer.info().write(web_info + debug_info)
                         raise Exception(debug_info)
 
-                    real_url = get_real_url(res_search, file_path, series_ex, date)
+                    real_url = get_scored_real_url(res_search, file_path)
                     if real_url:
                         break
                 else:
