@@ -55,6 +55,13 @@ class ManualConfig:
         CrawlerResultFields.WANTED,
     )
     OUMEI_NAME = {
+        "blacked": "Blacked",
+        "blackedraw": "Blacked Raw",
+        "brazzers": "Brazzers",
+        "sexart": "SexArt",
+        "tushy": "Tushy",
+        "tushyraw": "Tushy Raw",
+        "vixen": "Vixen",
         "wgp": "WhenGirlsPlay",
         "18og": "18OnlyGirls",
         "18yo": "18YearsOld",

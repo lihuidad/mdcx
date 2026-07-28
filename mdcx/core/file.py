@@ -20,6 +20,7 @@ from ..signals import signal
 from ..utils import nfd2c, split_path
 from ..utils.file import copy_file_async, delete_file_async, move_file_async
 from ..utils.path import showFilePath
+from .shared_folder import is_shared_folder
 from .utils import render_name_template
 
 
@@ -37,6 +38,17 @@ async def creat_folder(
     other.dont_move_movie = False  # 不需要移动和重命名视频
     other.del_file_path = False  # 在 move movie 时需要删除自己，自己是软链接，目标是原始文件
     dont_creat_folder = False  # 不需要创建文件夹
+
+    if file_path.suffix.casefold() == ".strm":
+        # STRM 是用户维护的播放指针，只允许读取；绝不移动、重命名或改写。
+        other.dont_move_movie = True
+        if not await aiofiles.os.path.isdir(folder_new_path):
+            try:
+                await aiofiles.os.makedirs(folder_new_path)
+            except Exception as exc:
+                LogBuffer.error().write(f"创建 STRM sidecar 输出目录失败: {exc}")
+                return False
+        return True
 
     # 正常模式、视频模式时，软链接关，成功后不移动文件开时，这时不创建文件夹
     if manager.config.main_mode < 3 and manager.config.soft_link == 0 and not manager.config.success_file_move:
@@ -357,6 +369,14 @@ def get_output_name(
     folder_new_path, folder_name = _get_folder_path(success_folder, file_info, json_data)
     # =====================================================================================更新实体文件命名规则
     naming_rule = _generate_file_name(file_info.cd_part, file_info, json_data)
+    shared_folder = is_shared_folder(
+        file_info.file_path,
+        force_safe_mode=manager.config.shared_folder_safe_mode,
+        extensions=manager.config.media_type,
+    )
+    if shared_folder:
+        # 公共目录中的每个媒体必须拥有独立 sidecar，STRM 使用原文件名最安全。
+        naming_rule = file_info.file_path.stem
     # =====================================================================================生成文件和nfo新路径
     file_new_name = naming_rule + file_ex.lower()
     nfo_new_name = naming_rule + ".nfo"
@@ -371,7 +391,7 @@ def get_output_name(
     fanart_new_path_with_filename = folder_new_path / fanart_new_name
     # =====================================================================================生成图片最终路径
     # 如果图片命名规则不加文件名并且视频目录不为空
-    if manager.config.pic_simple_name and folder_name:
+    if manager.config.pic_simple_name and folder_name and not shared_folder:
         poster_final_name = "poster.jpg"
         thumb_final_name = "thumb.jpg"
         fanart_final_name = "fanart.jpg"

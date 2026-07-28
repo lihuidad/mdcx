@@ -117,6 +117,11 @@ class Config(BaseModel):
         ],
         title="媒体类型",
     )
+    strm_enhanced_parser: bool = Field(default=True, title="启用 STRM 增强解析")
+    shared_folder_safe_mode: bool = Field(default=False, title="公共文件夹安全模式")
+    analysis_only: bool = Field(default=False, title="仅分析，不写入")
+    auto_accept_score: int = Field(default=85, ge=0, le=100, title="自动采用最低评分")
+    manual_review_score: int = Field(default=65, ge=0, le=100, title="人工确认最低评分")
     sub_type: list[str] = Field(
         default_factory=lambda: [
             ".smi",
