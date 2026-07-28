@@ -10097,7 +10097,7 @@ class Ui_MDCx(object):
 
     def retranslateUi(self, MDCx):
         _translate = QtCore.QCoreApplication.translate
-        MDCx.setWindowTitle(_translate("MDCx", "MDCx"))
+        MDCx.setWindowTitle(_translate("MDCx", "MediaMetaX"))
         self.pushButton_start_cap.setText(_translate("MDCx", "开始"))
         self.label_number1.setText(_translate("MDCx", "番号："))
         self.label_13.setText(_translate("MDCx", "日期："))

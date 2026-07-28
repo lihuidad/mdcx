@@ -8,7 +8,7 @@ from PyQt5.QtWidgets import QAction, QMenu, QSystemTrayIcon, QTreeWidgetItem
 
 from mdcx.config.extend import get_movie_path_setting
 from mdcx.config.resources import resources
-from mdcx.consts import IS_WINDOWS
+from mdcx.consts import APP_NAME, IS_WINDOWS
 from mdcx.manual import ManualConfig
 from mdcx.models.flags import Flags
 from mdcx.signals import signal_qt
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 
 def Init_Ui(self: "MyMAinWindow"):
-    self.setWindowTitle("MDCx")  # 设置任务栏标题
+    self.setWindowTitle(APP_NAME)  # 设置任务栏标题
     self.setWindowIcon(QIcon(resources.icon_ico))  # 设置任务栏图标
     self.setWindowOpacity(1.0)  # 设置窗口透明度
     if IS_WINDOWS:
@@ -283,10 +283,10 @@ def Init_QSystemTrayIcon(self: "MyMAinWindow"):
     self.tray_icon = QSystemTrayIcon(self)
     self.tray_icon.setIcon(QIcon(resources.icon_ico))
     self.tray_icon.activated.connect(self.tray_icon_click)
-    self.tray_icon.setToolTip(f"MDCx {self.localversion}（左键显示/隐藏 | 右键退出）")
+    self.tray_icon.setToolTip(f"{APP_NAME} {self.localversion}（左键显示/隐藏 | 右键退出）")
     show_action = QAction("显示", self)
     hide_action = QAction("隐藏\tQ", self)
-    quit_action = QAction("退出 MDCx", self)
+    quit_action = QAction(f"退出 {APP_NAME}", self)
     show_action.triggered.connect(self.tray_icon_show)
     hide_action.triggered.connect(self.hide)
     quit_action.triggered.connect(self.ready_to_exit)

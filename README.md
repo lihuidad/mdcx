@@ -1,8 +1,17 @@
-# MDCx
+# MediaMetaX
 
 ![python](https://img.shields.io/badge/Python-3.9-3776AB.svg?style=flat&logo=python&logoColor=white)
 
-## 上游项目
+MediaMetaX 是基于开源项目
+[sqzw-x/mdcx](https://github.com/sqzw-x/mdcx) 修改的独立 Windows 增强版。
+它保留 MDCx 的 GUI、配置模型、爬虫、NFO、图片、日志、代理、任务队列和
+打包架构，并重点增强 STRM、里番、欧美影片、复杂命名及公共目录安全输出。
+
+MediaMetaX 不会自动读取或覆盖原 MDCx 配置。默认配置位于
+`%APPDATA%\MediaMetaX`，缓存和日志位于 `%LOCALAPPDATA%\MediaMetaX`。
+如需便携模式，可在 `MediaMetaX.exe` 同目录创建空文件 `MediaMetaX.portable`。
+
+## 上游项目与版权
 
 * [yoshiko2/Movie_Data_Capture](https://github.com/yoshiko2/Movie_Data_Capture): CLI 工具,
   开源版本现已不活跃, 新版本已闭源商业化.
@@ -10,12 +19,24 @@
 * @Hermit/MDCx: AVDC 的 Fork, 一度在 [anyabc/something](https://github.com/anyabc/something/releases) 分发源代码及可执行文件.
 * 2023-11-3 @anyabc 因未知原因销号删库, 其分发的最后一个版本号为 20231014.
 * 本项目基于 @Hermit/MDCx, 对代码进行了大幅的重构与拆分, 以提高可维护性
+* MediaMetaX 基于 sqzw-x/mdcx 继续修改，保留原项目作者和贡献者版权信息。
 
 向相关开发者表示敬意.
 
 ## 构建
 
 > 一般情况请勿自行构建, 至 [Release](https://github.com/sqzw-x/mdcx/releases) 下载最新版
+
+### Windows
+
+```powershell
+uv sync --dev
+uv run pytest
+uv run ruff check .
+uv run build
+```
+
+默认生成 `dist/MediaMetaX.exe`。
 
 ### Windows 7
 
@@ -35,7 +56,8 @@ Windows 7 上需使用 Python 3.8 构建, 代码及依赖均兼容, 可在本地
 
 ## 授权许可
 
-本插件项目在 GPLv3 许可授权下发行。此外，如果使用本项目表明还额外接受以下条款：
+MediaMetaX 与上游 MDCx 一样在 GPL-3.0 许可下发行，完整许可证见
+[LICENSE](LICENSE)。此外，如果使用本项目表明还额外接受以下条款：
 
 * 本项目仅供学习以及技术交流使用
 * 请勿在公共社交平台上宣传此项目

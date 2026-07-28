@@ -17,7 +17,7 @@
       </sizepolicy>
     </property>
     <property name="windowTitle">
-      <string>MDCx</string>
+   <string>MediaMetaX</string>
     </property>
     <property name="toolTipDuration">
       <number>500000</number>

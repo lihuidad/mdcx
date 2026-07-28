@@ -303,7 +303,7 @@ class BuildManager:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--version", "-v", help="指定版本号")
-    parser.add_argument("--app-name", "-n", default="MDCx", help="指定应用名称")
+    parser.add_argument("--app-name", "-n", default="MediaMetaX", help="指定应用名称")
     parser.add_argument("--create-dmg", "--dmg", action="store_true", help="创建 DMG 文件 (仅macOS)")
     parser.add_argument("--debug", action="store_true", help="启用调试模式")
     parser.add_argument("--no-color", action="store_true", help="禁用颜色输出")

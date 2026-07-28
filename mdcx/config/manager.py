@@ -3,7 +3,7 @@ import os
 import os.path
 from pathlib import Path
 
-from ..consts import MAIN_PATH, MARK_FILE
+from ..consts import CACHE_PATH, LOG_PATH, MARK_FILE, ROAMING_DATA_PATH
 from .computed import Computed
 from .models import Config
 from .v1 import ConfigV1, load_v1
@@ -11,8 +11,11 @@ from .v1 import ConfigV1, load_v1
 
 class ConfigManager:
     def __init__(self):
+        ROAMING_DATA_PATH.mkdir(parents=True, exist_ok=True)
+        CACHE_PATH.mkdir(parents=True, exist_ok=True)
+        LOG_PATH.mkdir(parents=True, exist_ok=True)
         if not MARK_FILE.is_file():  # 标记文件不存在
-            self.path = MAIN_PATH / "config.json"  # 默认配置文件路径
+            self.path = ROAMING_DATA_PATH / "config.json"  # MediaMetaX 独立默认配置
         else:
             self._path = Path(self.read_mark_file())
             self.data_folder, self.file = self._path.parent, self._path.name
@@ -69,10 +72,12 @@ class ConfigManager:
         return errors
 
     def save(self):
+        self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.write_text(self.config.model_dump_json(indent=2), encoding="UTF-8")
 
     def reset(self):
         """写入默认配置"""
+        self._path.parent.mkdir(parents=True, exist_ok=True)
         self._path.write_text(Config().model_dump_json(indent=2), encoding="UTF-8")
 
     def list_configs(self) -> list[str]:

@@ -39,7 +39,7 @@ from mdcx.config.enums import NfoInclude, Switch, Website
 from mdcx.config.extend import deal_url, get_movie_path_setting
 from mdcx.config.manager import manager
 from mdcx.config.resources import resources
-from mdcx.consts import IS_WINDOWS, LOCAL_VERSION
+from mdcx.consts import IS_WINDOWS, LOCAL_VERSION, LOG_PATH
 from mdcx.core.nfo import write_nfo
 from mdcx.core.scraper import again_search, get_remain_list, start_new_scrape
 from mdcx.image import get_pixmap
@@ -1305,7 +1305,7 @@ class MyMAinWindow(QMainWindow):
             try:
                 Flags.log_txt.write((text + "\n").encode("utf-8"))
             except Exception:
-                log_folder = manager.data_folder / "Log"
+                log_folder = LOG_PATH
                 if not os.path.exists(log_folder):
                     os.makedirs(log_folder)
                 log_name = time.strftime("%Y-%m-%d-%H-%M-%S", time.localtime()) + ".txt"

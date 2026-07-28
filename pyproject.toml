@@ -2,9 +2,9 @@
 py-modules = ['mdcx', 'scripts']
 
 [project]
-name = "mdcx"
+name = "mediametax"
 version = "2.0.0"
-description = "mdcx"
+description = "MediaMetaX - Windows enhanced edition based on MDCx"
 readme = "README.md"
 requires-python = ">=3.13.4" # we need os.path.ALLOW_MISSING
 dependencies = [

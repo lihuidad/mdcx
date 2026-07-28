@@ -8,7 +8,7 @@ from PyQt5.QtCore import QCoreApplication, Qt
 from PyQt5.QtGui import QIcon
 from PyQt5.QtWidgets import QApplication
 
-from mdcx.consts import IS_DOCKER, IS_MAC, IS_NFC, IS_PYINSTALLER, IS_WINDOWS, MAIN_PATH
+from mdcx.consts import APP_NAME, IS_DOCKER, IS_MAC, IS_NFC, IS_PYINSTALLER, IS_WINDOWS, MAIN_PATH
 from mdcx.controllers.main_window.main_window import MyMAinWindow
 from mdcx.utils.video import VIDEO_BACKEND
 
@@ -48,6 +48,9 @@ QApplication.setAttribute(Qt.AA_UseHighDpiPixmaps)
 QCoreApplication.setAttribute(Qt.AA_UseHighDpiPixmaps, True)
 
 app = QApplication(sys.argv)
+app.setApplicationName(APP_NAME)
+app.setApplicationDisplayName(APP_NAME)
+app.setOrganizationName(APP_NAME)
 if platform.system() != "Windows":
     app.setWindowIcon(QIcon("resources/Img/MDCx.ico"))  # 设置任务栏图标
 ui = MyMAinWindow()
