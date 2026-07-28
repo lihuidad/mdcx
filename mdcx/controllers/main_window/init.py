@@ -4,7 +4,20 @@ from typing import TYPE_CHECKING
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QIcon
-from PyQt5.QtWidgets import QAction, QMenu, QSystemTrayIcon, QTreeWidgetItem
+from PyQt5.QtWidgets import (
+    QAction,
+    QCheckBox,
+    QFormLayout,
+    QLabel,
+    QMenu,
+    QPlainTextEdit,
+    QPushButton,
+    QSpinBox,
+    QSystemTrayIcon,
+    QTreeWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from mdcx.config.extend import get_movie_path_setting
 from mdcx.config.resources import resources
@@ -19,6 +32,39 @@ if TYPE_CHECKING:
 
 def Init_Ui(self: "MyMAinWindow"):
     self.setWindowTitle(APP_NAME)  # 设置任务栏标题
+    self.Ui.tab_enhanced_matching = QWidget()
+    enhanced_layout = QVBoxLayout(self.Ui.tab_enhanced_matching)
+    self.Ui.checkBox_strm_enhanced_parser = QCheckBox("启用 STRM 增强解析")
+    self.Ui.checkBox_shared_folder_safe_mode = QCheckBox("公共文件夹安全模式")
+    self.Ui.checkBox_analysis_only = QCheckBox("仅分析，不写入")
+    enhanced_layout.addWidget(self.Ui.checkBox_strm_enhanced_parser)
+    enhanced_layout.addWidget(self.Ui.checkBox_shared_folder_safe_mode)
+    enhanced_layout.addWidget(self.Ui.checkBox_analysis_only)
+
+    score_form = QFormLayout()
+    self.Ui.spinBox_auto_accept_score = QSpinBox()
+    self.Ui.spinBox_auto_accept_score.setRange(0, 100)
+    self.Ui.spinBox_manual_review_score = QSpinBox()
+    self.Ui.spinBox_manual_review_score.setRange(0, 100)
+    score_form.addRow("自动采用最低评分：", self.Ui.spinBox_auto_accept_score)
+    score_form.addRow("人工确认最低评分：", self.Ui.spinBox_manual_review_score)
+    enhanced_layout.addLayout(score_form)
+
+    self.Ui.label_media_classification = QLabel("媒体类型与置信度将在分析日志和导出报告中显示。")
+    self.Ui.plainTextEdit_candidate_score = QPlainTextEdit()
+    self.Ui.plainTextEdit_candidate_score.setReadOnly(True)
+    self.Ui.plainTextEdit_candidate_score.setPlaceholderText("候选评分详情")
+    self.Ui.pushButton_export_analysis_report = QPushButton("导出分析报告（JSON / CSV）")
+    self.Ui.pushButton_export_analysis_report.clicked.connect(self.export_analysis_report)
+    enhanced_layout.addWidget(self.Ui.label_media_classification)
+    enhanced_layout.addWidget(self.Ui.plainTextEdit_candidate_score)
+    enhanced_layout.addWidget(self.Ui.pushButton_export_analysis_report)
+    self.Ui.tabWidget.addTab(self.Ui.tab_enhanced_matching, "增强识别")
+    self.Ui.textBrowser_about.setHtml(
+        "<h1>MediaMetaX</h1>"
+        "<p>基于 sqzw-x/mdcx 修改的 Windows 增强版，继续按 GPL-3.0 发布。"
+        "原作者及上游项目版权信息完整保留如下。</p>" + self.Ui.textBrowser_about.toHtml()
+    )
     self.setWindowIcon(QIcon(resources.icon_ico))  # 设置任务栏图标
     self.setWindowOpacity(1.0)  # 设置窗口透明度
     if IS_WINDOWS:

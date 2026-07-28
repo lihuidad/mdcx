@@ -37,6 +37,7 @@ from ..utils import executor, get_current_time, get_real_time, get_used_time, sp
 from ..utils.dataclass import update
 from ..utils.file import copy_file_async, move_file_async
 from ..utils.path import is_descendant
+from .analysis_report import analysis_report
 from .file import creat_folder, deal_old_files, get_file_info_v2, get_output_name, move_movie
 from .file_crawler import FileScraper
 from .image import add_mark
@@ -446,7 +447,7 @@ class Scraper:
         movie_path = paths.movie_path
 
         # 检查文件大小
-        result = await check_file(file_path, file_escape_size)
+        result = file_path.suffix.casefold() == ".strm" or await check_file(file_path, file_escape_size)
         if not result:
             # res.outline = split_path(file_path)[1]
             # res.tag = file_path
@@ -595,6 +596,11 @@ class Scraper:
 
         # 显示json_data内容
         show_movie_info(file_info, res)
+
+        if manager.config.analysis_only:
+            analysis_report.add_file(file_path, result=res)
+            LogBuffer.log().write("\n 🔍 仅分析模式：已记录结果，未写入 NFO、图片或移动任何文件。")
+            return res, OtherInfo.empty()
 
         # 生成输出文件夹和输出文件的路径
         (

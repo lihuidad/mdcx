@@ -721,6 +721,12 @@ def save_config(self: "MyMAinWindow"):
     # endregion
     manager.config.auto_link = get_checkbox(self.Ui.checkBox_create_link)  # 刮削中自动创建软链接
 
+    manager.config.strm_enhanced_parser = self.Ui.checkBox_strm_enhanced_parser.isChecked()
+    manager.config.shared_folder_safe_mode = self.Ui.checkBox_shared_folder_safe_mode.isChecked()
+    manager.config.analysis_only = self.Ui.checkBox_analysis_only.isChecked()
+    manager.config.auto_accept_score = self.Ui.spinBox_auto_accept_score.value()
+    manager.config.manual_review_score = self.Ui.spinBox_manual_review_score.value()
+
     # 保存
     manager.save()
 

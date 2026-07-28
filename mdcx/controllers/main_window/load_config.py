@@ -112,6 +112,11 @@ def load_config(self: "MyMAinWindow"):
         self.Ui.lineEdit_extrafanart_dir.setText(manager.config.extrafanart_folder)
         # 视频类型
         self.Ui.lineEdit_movie_type.setText("|".join(manager.config.media_type))
+        self.Ui.checkBox_strm_enhanced_parser.setChecked(manager.config.strm_enhanced_parser)
+        self.Ui.checkBox_shared_folder_safe_mode.setChecked(manager.config.shared_folder_safe_mode)
+        self.Ui.checkBox_analysis_only.setChecked(manager.config.analysis_only)
+        self.Ui.spinBox_auto_accept_score.setValue(manager.config.auto_accept_score)
+        self.Ui.spinBox_manual_review_score.setValue(manager.config.manual_review_score)
         # 字幕类型
         self.Ui.lineEdit_sub_type.setText("|".join(manager.config.sub_type).replace(".txt|", ""))
         # 不过滤文件、文件夹

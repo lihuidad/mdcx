@@ -40,6 +40,7 @@ from mdcx.config.extend import deal_url, get_movie_path_setting
 from mdcx.config.manager import manager
 from mdcx.config.resources import resources
 from mdcx.consts import IS_WINDOWS, LOCAL_VERSION, LOG_PATH
+from mdcx.core.analysis_report import analysis_report
 from mdcx.core.nfo import write_nfo
 from mdcx.core.scraper import again_search, get_remain_list, start_new_scrape
 from mdcx.image import get_pixmap
@@ -2290,6 +2291,26 @@ class MyMAinWindow(QMainWindow):
             media_path = manager.data_folder.as_posix()
         media_folder_path = QFileDialog.getExistingDirectory(None, "选择目录", media_path, options=self.options)
         return media_folder_path
+
+    def export_analysis_report(self):
+        default_path = manager.data_folder / "MediaMetaX-analysis-report.json"
+        path, selected_filter = QFileDialog.getSaveFileName(
+            self,
+            "导出分析报告",
+            str(default_path),
+            "JSON (*.json);;CSV (*.csv)",
+            options=self.options,
+        )
+        if not path:
+            return
+        output = Path(path)
+        if "CSV" in selected_filter or output.suffix.casefold() == ".csv":
+            output = output.with_suffix(".csv")
+            analysis_report.export_csv(output)
+        else:
+            output = output.with_suffix(".json")
+            analysis_report.export_json(output)
+        self.show_log_text(f" ✅ 分析报告已导出: {output}")
 
     # 改回接受焦点状态
     def recover_windowflags(self):
