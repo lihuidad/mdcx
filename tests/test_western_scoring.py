@@ -1,4 +1,10 @@
-from mdcx.core.western import MatchAction, choose_candidate, parse_western_name, score_candidate
+from mdcx.core.western import (
+    MatchAction,
+    choose_candidate,
+    get_last_candidate_decision,
+    parse_western_name,
+    score_candidate,
+)
 from mdcx.crawlers.theporndb import get_scored_real_url
 
 
@@ -88,6 +94,7 @@ def test_theporndb_integration_returns_only_auto_accepted_candidate():
         "Blacked.23.02.04.Agatha.Vega.Lika.Star.Night.Visit.mp4",
     )
     assert result == "https://api.theporndb.net/scenes/test-scene"
+    assert get_last_candidate_decision().score >= 85
 
 
 def test_theporndb_integration_rejects_wrong_date():

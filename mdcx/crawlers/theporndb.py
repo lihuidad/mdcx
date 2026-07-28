@@ -11,7 +11,7 @@ from ..base.number import remove_escape_string
 from ..config.enums import Switch
 from ..config.manager import manager
 from ..core.strm_parser import is_hash_eligible
-from ..core.western import MatchAction, choose_candidate, parse_western_name
+from ..core.western import MatchAction, choose_candidate, parse_western_name, set_last_candidate_decision
 from ..crawlers import theporndb_movies
 from ..models.log_buffer import LogBuffer
 from ..number import long_name
@@ -218,6 +218,7 @@ def get_scored_real_url(res_search, file_path):
         auto_accept_score=manager.config.auto_accept_score,
         manual_review_score=manager.config.manual_review_score,
     )
+    set_last_candidate_decision(decision)
     for index, scored in enumerate(decision.alternative_candidates, start=1):
         LogBuffer.info().write(f"\n       备选候选 {index} 评分 {scored.score}: {'; '.join(scored.score_details)}")
     LogBuffer.info().write(

@@ -59,6 +59,7 @@ from .web import (
     thumb_download,
     trailer_download,
 )
+from .western import get_last_candidate_decision, set_last_candidate_decision
 
 if TYPE_CHECKING:
     from ..crawler import CrawlerProviderProtocol
@@ -261,6 +262,7 @@ class Scraper:
             signal.show_log_text(f" 🕷 {get_current_time()} 开始刮削：{Flags.scrape_started}/{count_all} {show_name}")
 
         start_time = time.time()
+        set_last_candidate_decision(None)
         file_mode = Flags.file_mode
 
         # 获取文件基础信息
@@ -598,7 +600,13 @@ class Scraper:
         show_movie_info(file_info, res)
 
         if manager.config.analysis_only:
-            analysis_report.add_file(file_path, result=res)
+            candidate_decision = get_last_candidate_decision()
+            analysis_report.add_file(
+                file_path,
+                result=res,
+                highest_score=candidate_decision.score if candidate_decision else None,
+                action=candidate_decision.action if candidate_decision else None,
+            )
             LogBuffer.log().write("\n 🔍 仅分析模式：已记录结果，未写入 NFO、图片或移动任何文件。")
             return res, OtherInfo.empty()
 

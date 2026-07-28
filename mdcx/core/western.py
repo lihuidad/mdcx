@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Mapping
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import date
 from difflib import SequenceMatcher
@@ -78,6 +79,20 @@ class CandidateDecision:
     score_details: list[str]
     alternative_candidates: list[ScoredCandidate]
     action: MatchAction
+
+
+_LAST_CANDIDATE_DECISION: ContextVar[CandidateDecision | None] = ContextVar(
+    "mediametax_last_candidate_decision",
+    default=None,
+)
+
+
+def set_last_candidate_decision(decision: CandidateDecision | None) -> None:
+    _LAST_CANDIDATE_DECISION.set(decision)
+
+
+def get_last_candidate_decision() -> CandidateDecision | None:
+    return _LAST_CANDIDATE_DECISION.get()
 
 
 def _normalize(value: str | None) -> str:
